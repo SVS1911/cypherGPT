@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cypher — AI Assistant</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="app-shell">
+
+        <!-- Mobile sidebar backdrop -->
+        <div class="sidebar-backdrop" id="sidebar-backdrop" aria-hidden="true"></div>
+
+        <!-- Collapsible Sidebar -->
+        <aside class="sidebar" id="sidebar" aria-label="Sidebar navigation">
+            <div class="sidebar-header">
+                <div class="brand">
+                    <div class="brand-mark" aria-hidden="true">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                            <path d="M12 2L14.6 8.2L21 9.1L16.2 13.7L17.4 20.1L12 17L6.6 20.1L7.8 13.7L3 9.1L9.4 8.2L12 2Z" fill="currentColor" opacity="0.16"/>
+                            <path d="M12 3.2L14.2 8.7L20 9.4L15.6 13.3L16.8 19L12 16.2L7.2 19L8.4 13.3L4 9.4L9.8 8.7L12 3.2Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+                        </svg>
+                    </div>
+                    <span class="brand-name">Cypher</span>
+                </div>
+                <button class="icon-btn sidebar-close-btn" id="sidebar-close-btn" title="Collapse sidebar" aria-label="Collapse sidebar">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="3" width="18" height="18" rx="3"/>
+                        <line x1="9" y1="3" x2="9" y2="21"/>
+                    </svg>
+                </button>
+            </div>
+
+            <button class="new-chat-btn" id="new-chat-btn" type="button">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="12" y1="5" x2="12" y2="19"/>
+                    <line x1="5" y1="12" x2="19" y2="12"/>
+                </svg>
+                <span>New chat</span>
+            </button>
+
+            <div class="sidebar-section-label">Recents</div>
+            <nav class="conversation-list" id="conversation-list" aria-label="Conversation history">
+                <!-- Populated dynamically by script.js -->
+            </nav>
+
+            <div class="sidebar-footer">
+                <button class="theme-toggle-btn" id="theme-toggle-btn" type="button" aria-label="Toggle dark and light theme">
+                    <span class="theme-toggle-icon" id="theme-toggle-icon" aria-hidden="true"></span>
+                    <span class="theme-toggle-label" id="theme-toggle-label">Dark mode</span>
+                </button>
+                <div class="profile-row">
+                    <div class="profile-avatar" aria-hidden="true">C</div>
+                    <div class="profile-meta">
+                        <div class="profile-name">Cypher User</div>
+                        <div class="profile-sub">Gemini · Ready</div>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Area -->
+        <div class="main-area">
+
+            <header class="topbar">
+                <div class="topbar-left">
+                    <button class="icon-btn" id="sidebar-toggle" type="button" title="Toggle sidebar" aria-label="Toggle sidebar">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="3" y="3" width="18" height="18" rx="3"/>
+                            <line x1="9" y1="3" x2="9" y2="21"/>
+                        </svg>
+                    </button>
+                    <h1 class="topbar-title" id="topbar-title">Cypher</h1>
+                </div>
+                <div class="topbar-right">
+                    <span class="status-pill" title="Connected to Google Gemini">
+                        <span class="status-dot" aria-hidden="true"></span>
+                        Online
+                    </span>
+                </div>
+            </header>
+
+            <!-- Scrollable Chat Area -->
+            <main id="chat-box" aria-live="polite">
+                <div class="chat-inner">
+
+                    <!-- Welcome Screen -->
+                    <section class="welcome-screen" id="welcome-screen">
+                        <div class="welcome-emblem" aria-hidden="true">
+                            <svg width="34" height="34" viewBox="0 0 24 24" fill="none">
+                                <path d="M12 2.5L14.5 8.5L21 9.3L16 13.5L17.3 20L12 16.8L6.7 20L8 13.5L3 9.3L9.5 8.5L12 2.5Z" fill="currentColor" opacity="0.18"/>
+                                <path d="M12 2.5L14.5 8.5L21 9.3L16 13.5L17.3 20L12 16.8L6.7 20L8 13.5L3 9.3L9.5 8.5L12 2.5Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+                            </svg>
+                        </div>
+                        <h2 class="welcome-heading">How can I help you today?</h2>
+                        <p class="welcome-sub">
+                            I'm Cypher, your AI assistant powered by Google Gemini. Ask a question, explore an idea, or write some code.
+                        </p>
+
+                        <div class="prompt-grid" id="prompt-grid">
+                            <button class="prompt-card" type="button" data-prompt="Explain how async/await works in JavaScript with a simple example.">
+                                <span class="prompt-title">Explain a concept</span>
+                                <span class="prompt-desc">How async/await works in JavaScript</span>
+                            </button>
+                            <button class="prompt-card" type="button" data-prompt="Give me a concise table comparing REST APIs and GraphQL.">
+                                <span class="prompt-title">Compare options</span>
+                                <span class="prompt-desc">REST APIs vs. GraphQL in a table</span>
+                            </button>
+                            <button class="prompt-card" type="button" data-prompt="Write a clean Python function to check if a string is a palindrome.">
+                                <span class="prompt-title">Write code</span>
+                                <span class="prompt-desc">Python palindrome checker function</span>
+                            </button>
+                            <button class="prompt-card" type="button" data-prompt="Help me brainstorm 5 creative side project ideas for a web developer.">
+                                <span class="prompt-title">Brainstorm ideas</span>
+                                <span class="prompt-desc">Creative projects for web developers</span>
+                            </button>
+                        </div>
+                    </section>
+
+                    <!-- Messages Container -->
+                    <div class="messages-container" id="messages-container"></div>
+
+                </div>
+            </main>
+
+            <!-- Composer Area with Nano Duck Stage -->
+            <div class="composer-wrapper">
+                <div class="composer-inner">
+
+                    <!-- Decorative NVIDIA-inspired Nano Duck Mascot (non-blocking) -->
+                    <div class="duck-stage" id="duck-stage" aria-hidden="true">
+                        <div class="nano-duck" id="nano-duck">
+                            <div class="duck-body-wrap">
+                                <svg class="duck-svg" viewBox="0 0 64 56" width="46" height="40" xmlns="http://www.w3.org/2000/svg">
+                                    <defs>
+                                        <radialGradient id="duckYellow" cx="40%" cy="32%" r="65%">
+                                            <stop offset="0%" stop-color="#FFE66D"/>
+                                            <stop offset="60%" stop-color="#FFD23F"/>
+                                            <stop offset="100%" stop-color="#E8A917"/>
+                                        </radialGradient>
+                                        <radialGradient id="duckHead" cx="38%" cy="30%" r="68%">
+                                            <stop offset="0%" stop-color="#FFF099"/>
+                                            <stop offset="58%" stop-color="#FFD23F"/>
+                                            <stop offset="100%" stop-color="#E6A415"/>
+                                        </radialGradient>
+                                        <linearGradient id="duckBeak" x1="0%" y1="0%" x2="100%" y2="100%">
+                                            <stop offset="0%" stop-color="#FF9B42"/>
+                                            <stop offset="100%" stop-color="#EA580C"/>
+                                        </linearGradient>
+                                        <linearGradient id="visorGreen" x1="0%" y1="0%" x2="100%" y2="0%">
+                                            <stop offset="0%" stop-color="#76B900"/>
+                                            <stop offset="55%" stop-color="#9BE12C"/>
+                                            <stop offset="100%" stop-color="#5A8F00"/>
+                                        </linearGradient>
+                                    </defs>
+
+                                    <!-- Ground shadow -->
+                                    <ellipse cx="32" cy="52" rx="16" ry="3.2" fill="rgba(0,0,0,0.16)"/>
+
+                                    <!-- Feet -->
+                                    <g class="duck-foot duck-foot-left">
+                                        <ellipse cx="26" cy="49.5" rx="5.5" ry="2.6" fill="url(#duckBeak)"/>
+                                    </g>
+                                    <g class="duck-foot duck-foot-right">
+                                        <ellipse cx="37" cy="49.5" rx="5.5" ry="2.6" fill="url(#duckBeak)"/>
+                                    </g>
+
+                                    <!-- Body -->
+                                    <path d="M13 33C13 24 22 20 33 20C44 20 51 26 51 35C51 43 43 48 31 48C19 48 11 43 10 35C9 31 11 28 14 29C13.3 30.2 13 31.6 13 33Z" fill="url(#duckYellow)"/>
+
+                                    <!-- Subtle tech-wing with green trim -->
+                                    <path d="M21 34C21 29.5 26 27.5 31.5 29.5C35.5 31 37 35 34.5 38.5C31.5 42 22 41 21 34Z" fill="#F2B81E"/>
+                                    <path d="M23.5 35.2C26.5 33.4 30.5 33.6 33.5 35.8" stroke="#76B900" stroke-width="1.6" stroke-linecap="round" fill="none" opacity="0.85"/>
+
+                                    <!-- Head group (tilts subtly) -->
+                                    <g class="duck-head">
+                                        <circle cx="38" cy="18" r="12.5" fill="url(#duckHead)"/>
+
+                                        <!-- Little crest tuft -->
+                                        <path d="M35 6.2C36 3.2 38.5 3 39.2 6" stroke="#FFD23F" stroke-width="2.4" stroke-linecap="round" fill="none"/>
+
+                                        <!-- Futuristic NVIDIA-inspired side visor accent -->
+                                        <path d="M28.5 14.5C31 11.2 36 10.6 40 12.2" stroke="url(#visorGreen)" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+                                        <circle cx="29" cy="15.2" r="1.4" fill="#76B900"/>
+
+                                        <!-- Eye -->
+                                        <g class="duck-eye">
+                                            <ellipse cx="42.5" cy="16.5" rx="2.6" ry="3" fill="#1F1E1D"/>
+                                            <circle cx="43.3" cy="15.3" r="1" fill="#FFFFFF"/>
+                                        </g>
+
+                                        <!-- Cute cheek blush -->
+                                        <ellipse cx="38.2" cy="21" rx="2.4" ry="1.4" fill="#FF8A65" opacity="0.45"/>
+
+                                        <!-- Orange Beak -->
+                                        <path d="M48 16.5C53 16 57 18.2 56.5 20.6C56 23 51.5 23.6 47.6 22.4C46.5 20.4 46.8 18 48 16.5Z" fill="url(#duckBeak)"/>
+                                        <path d="M48.5 19.6C51 19.9 53.6 19.9 55.6 19.4" stroke="#C2410C" stroke-width="1" stroke-linecap="round" opacity="0.65"/>
+                                    </g>
+                                </svg>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Message Composer -->
+                    <div class="composer">
+                        <textarea
+                            id="user-input"
+                            rows="1"
+                            placeholder="Message Cypher..."
+                            autocomplete="off"
+                            aria-label="Message Cypher"
+                        ></textarea>
+                        <div class="composer-actions">
+                            <span class="composer-hint">Powered by Google Gemini</span>
+                            <button id="send-btn" type="button" title="Send message" aria-label="Send message">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                    <line x1="12" y1="19" x2="12" y2="5"/>
+                                    <polyline points="5 12 12 5 19 12"/>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
