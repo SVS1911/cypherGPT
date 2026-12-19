@@ -3,10 +3,31 @@
 // Powered by Google Gemini API
 // ========================================
 
-const API_KEY = "";
 const MODEL = "gemini-3.5-flash-lite";
+const STORAGE_KEY_API = "cypher_api_key_v1";
 
 const API_URL = `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`;
+
+function getApiKey() {
+    try {
+        return (localStorage.getItem(STORAGE_KEY_API) || "").trim();
+    } catch (e) {
+        return "";
+    }
+}
+
+function setApiKey(key) {
+    try {
+        const cleaned = (key || "").trim();
+        if (cleaned) {
+            localStorage.setItem(STORAGE_KEY_API, cleaned);
+        } else {
+            localStorage.removeItem(STORAGE_KEY_API);
+        }
+    } catch (e) {
+        // Ignore storage errors
+    }
+}
 
 // HTML Elements
 const chatBox = document.getElementById("chat-box");
@@ -25,6 +46,16 @@ const themeToggleBtn = document.getElementById("theme-toggle-btn");
 const themeToggleIcon = document.getElementById("theme-toggle-icon");
 const themeToggleLabel = document.getElementById("theme-toggle-label");
 const promptGrid = document.getElementById("prompt-grid");
+const apiKeyBtn = document.getElementById("api-key-btn");
+const apiKeyBtnLabel = document.getElementById("api-key-btn-label");
+const apiKeyStatusDot = document.getElementById("api-key-status-dot");
+const profileSub = document.getElementById("profile-sub");
+const apiKeyModal = document.getElementById("api-key-modal");
+const apiKeyInput = document.getElementById("api-key-input");
+const apiKeyCloseBtn = document.getElementById("api-key-close-btn");
+const apiKeyToggleVis = document.getElementById("api-key-toggle-vis");
+const apiKeySaveBtn = document.getElementById("api-key-save-btn");
+const apiKeyClearBtn = document.getElementById("api-key-clear-btn");
 
 // Conversation history (sent to Gemini API)
 let chatHistory = [];
@@ -507,6 +538,11 @@ function handleGreeting(message) {
 // ========================================
 
 async function getGeminiResponse(message) {
+    const apiKey = getApiKey();
+    if (!apiKey) {
+        openApiKeyModal();
+        throw new Error("Please set your Gemini API key using the API Key button in the bottom-left sidebar.");
+    }
 
     // Add user message to conversation
     chatHistory.push({
@@ -524,7 +560,7 @@ async function getGeminiResponse(message) {
 
             headers: {
                 "Content-Type": "application/json",
-                "x-goog-api-key": API_KEY
+                "x-goog-api-key": apiKey
             },
 
             body: JSON.stringify({
@@ -847,8 +883,90 @@ messagesContainer.addEventListener("click", (event) => {
     }).catch(() => {});
 });
 
+// ========================================
+// API KEY MODAL & STATUS
+// ========================================
+
+function updateApiKeyStatus() {
+    const hasKey = Boolean(getApiKey());
+    if (apiKeyStatusDot) {
+        apiKeyStatusDot.classList.toggle("configured", hasKey);
+    }
+    if (apiKeyBtnLabel) {
+        apiKeyBtnLabel.textContent = hasKey ? "API Key · Set" : "API Key";
+    }
+    if (profileSub) {
+        profileSub.textContent = hasKey ? "Gemini · Ready" : "Gemini · Key needed";
+    }
+}
+
+function openApiKeyModal() {
+    if (!apiKeyModal) return;
+    if (apiKeyInput) {
+        apiKeyInput.value = getApiKey();
+        apiKeyInput.type = "password";
+    }
+    apiKeyModal.hidden = false;
+    setTimeout(() => apiKeyInput?.focus(), 0);
+}
+
+function closeApiKeyModal() {
+    if (!apiKeyModal) return;
+    apiKeyModal.hidden = true;
+}
+
+if (apiKeyBtn) {
+    apiKeyBtn.addEventListener("click", openApiKeyModal);
+}
+if (apiKeyCloseBtn) {
+    apiKeyCloseBtn.addEventListener("click", closeApiKeyModal);
+}
+if (apiKeyModal) {
+    apiKeyModal.addEventListener("click", (event) => {
+        if (event.target === apiKeyModal) {
+            closeApiKeyModal();
+        }
+    });
+}
+if (apiKeyToggleVis && apiKeyInput) {
+    apiKeyToggleVis.addEventListener("click", () => {
+        apiKeyInput.type = apiKeyInput.type === "password" ? "text" : "password";
+    });
+}
+if (apiKeySaveBtn && apiKeyInput) {
+    apiKeySaveBtn.addEventListener("click", () => {
+        setApiKey(apiKeyInput.value);
+        updateApiKeyStatus();
+        closeApiKeyModal();
+    });
+}
+if (apiKeyInput) {
+    apiKeyInput.addEventListener("keydown", (event) => {
+        if (event.key === "Enter") {
+            event.preventDefault();
+            setApiKey(apiKeyInput.value);
+            updateApiKeyStatus();
+            closeApiKeyModal();
+        }
+    });
+}
+if (apiKeyClearBtn && apiKeyInput) {
+    apiKeyClearBtn.addEventListener("click", () => {
+        apiKeyInput.value = "";
+        setApiKey("");
+        updateApiKeyStatus();
+        apiKeyInput.focus();
+    });
+}
+document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && apiKeyModal && !apiKeyModal.hidden) {
+        closeApiKeyModal();
+    }
+});
+
 // Initialize app
 initTheme();
+updateApiKeyStatus();
 loadConversations();
 renderConversationList();
 initNanoDuck();
