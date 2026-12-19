@@ -19,8 +19,11 @@
                 <div class="brand">
                     <div class="brand-mark" aria-hidden="true">
                         <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
-                            <path d="M12 2L14.6 8.2L21 9.1L16.2 13.7L17.4 20.1L12 17L6.6 20.1L7.8 13.7L3 9.1L9.4 8.2L12 2Z" fill="currentColor" opacity="0.16"/>
-                            <path d="M12 3.2L14.2 8.7L20 9.4L15.6 13.3L16.8 19L12 16.2L7.2 19L8.4 13.3L4 9.4L9.8 8.7L12 3.2Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+                            <path d="M12 2.5L20 7.2V16.8L12 21.5L4 16.8V7.2L12 2.5Z" fill="currentColor" opacity="0.16"/>
+                            <path d="M12 2.5L20 7.2V16.8L12 21.5L4 16.8V7.2L12 2.5Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+                            <circle cx="12" cy="12" r="4.2" stroke="currentColor" stroke-width="1.6"/>
+                            <circle cx="12" cy="12" r="1.7" fill="currentColor"/>
+                            <path d="M12 5.6V7.2M12 16.8V18.4M5.9 12H7.2M16.8 12H18.1" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
                         </svg>
                     </div>
                     <span class="brand-name">Cypher</span>
@@ -43,12 +46,19 @@
 
             <div class="sidebar-section-label">Recents</div>
             <nav class="conversation-list" id="conversation-list" aria-label="Conversation history">
-                <!-- Populated dynamically by script.js -->git remote add origin https://github.com/SVS1911/cypherGPT.git
-git branch -M main
-git push -u origin main
+                <!-- Populated dynamically by script.js -->
             </nav>
 
             <div class="sidebar-footer">
+                <button class="sidebar-action-btn" id="api-key-btn" type="button" aria-label="Configure Gemini API key">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="7.5" cy="15.5" r="5.5"/>
+                        <path d="M21 2l-9.6 9.6"/>
+                        <path d="M15.5 7.5l3 3L22 7l-3-3"/>
+                    </svg>
+                    <span class="api-key-btn-label" id="api-key-btn-label">API Key</span>
+                    <span class="api-key-status-dot" id="api-key-status-dot" aria-hidden="true"></span>
+                </button>
                 <button class="theme-toggle-btn" id="theme-toggle-btn" type="button" aria-label="Toggle dark and light theme">
                     <span class="theme-toggle-icon" id="theme-toggle-icon" aria-hidden="true"></span>
                     <span class="theme-toggle-label" id="theme-toggle-label">Dark mode</span>
@@ -57,7 +67,7 @@ git push -u origin main
                     <div class="profile-avatar" aria-hidden="true">C</div>
                     <div class="profile-meta">
                         <div class="profile-name">Cypher User</div>
-                        <div class="profile-sub">Gemini · Ready</div>
+                        <div class="profile-sub" id="profile-sub">Gemini · Key needed</div>
                     </div>
                 </div>
             </div>
@@ -92,8 +102,11 @@ git push -u origin main
                     <section class="welcome-screen" id="welcome-screen">
                         <div class="welcome-emblem" aria-hidden="true">
                             <svg width="34" height="34" viewBox="0 0 24 24" fill="none">
-                                <path d="M12 2.5L14.5 8.5L21 9.3L16 13.5L17.3 20L12 16.8L6.7 20L8 13.5L3 9.3L9.5 8.5L12 2.5Z" fill="currentColor" opacity="0.18"/>
-                                <path d="M12 2.5L14.5 8.5L21 9.3L16 13.5L17.3 20L12 16.8L6.7 20L8 13.5L3 9.3L9.5 8.5L12 2.5Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+                                <path d="M12 2.5L20 7.2V16.8L12 21.5L4 16.8V7.2L12 2.5Z" fill="currentColor" opacity="0.18"/>
+                                <path d="M12 2.5L20 7.2V16.8L12 21.5L4 16.8V7.2L12 2.5Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+                                <circle cx="12" cy="12" r="4.2" stroke="currentColor" stroke-width="1.5"/>
+                                <circle cx="12" cy="12" r="1.7" fill="currentColor"/>
+                                <path d="M12 5.6V7.2M12 16.8V18.4M5.9 12H7.2M16.8 12H18.1" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"/>
                             </svg>
                         </div>
                         <h2 class="welcome-heading">How can I help you today?</h2>
@@ -230,6 +243,37 @@ git push -u origin main
 
         </div>
 
+    </div>
+
+    <!-- API Key Modal -->
+    <div class="modal-backdrop" id="api-key-modal" role="dialog" aria-modal="true" aria-labelledby="api-key-modal-title" hidden>
+        <div class="modal-card">
+            <div class="modal-header">
+                <h2 class="modal-title" id="api-key-modal-title">Gemini API Key</h2>
+                <button class="icon-btn" id="api-key-close-btn" type="button" aria-label="Close API key modal">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="18" y1="6" x2="6" y2="18"/>
+                        <line x1="6" y1="6" x2="18" y2="18"/>
+                    </svg>
+                </button>
+            </div>
+            <div class="modal-body">
+                <p class="modal-desc">Enter your Google Gemini API key. It is stored locally in your browser and used immediately for chat requests.</p>
+                <div class="modal-input-row">
+                    <input type="password" id="api-key-input" class="modal-input" placeholder="AIza..." autocomplete="off" spellcheck="false" aria-label="Gemini API key">
+                    <button type="button" class="icon-btn modal-toggle-vis" id="api-key-toggle-vis" title="Show or hide API key" aria-label="Show or hide API key">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                            <circle cx="12" cy="12" r="3"/>
+                        </svg>
+                    </button>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn-secondary" id="api-key-clear-btn">Clear</button>
+                    <button type="button" class="btn-primary" id="api-key-save-btn">Save Key</button>
+                </div>
+            </div>
+        </div>
     </div>
 
     <script src="script.js"></script>
